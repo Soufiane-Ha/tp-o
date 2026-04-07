@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureTech | تسجيل حساب</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma, Arial, sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    justify-content:center;
+    align-items:center;
+    height: 80vh;
+    display: grid;
+}
+
+.container{
+    background:#1e293b;
+    width:380px;
+    padding:40px;
+    border-radius:10px;
+    box-shadow:0 0 25px rgba(212,175,55,0.25);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:5px;
+    border:1px solid #334155;
+    background:#0f172a;
+    color:white;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#d4af37;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#b8962e;
+}
+
+.otp-inputs{
+    display:flex;
+    justify-content:space-between;
+    margin:15px 0;
+}
+
+.otp-inputs input{
+    width:60px;
+    text-align:center;
+    font-size:18px;
+}
+
+.hidden{
+    display:none;
+}
+
+.message{
+    text-align:center;
+    margin-top:10px;
+    font-size:14px;
+}
+.steps{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:30px;
+}
+
+.step{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    font-size:12px;
+    color:#64748b;
+    transition:0.4s;
+}
+
+.circle{
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    background:#334155;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:6px;
+    transition:0.4s;
+    font-weight:bold;
+}
+
+.line{
+    width:70px;
+    height:3px;
+    background:#334155;
+    margin:0 8px;
+    transition:0.4s;
+}
+
+.step.active{
+    color:#d4af37;
+}
+
+.step.active .circle{
+    background:#d4af37;
+    color:black;
+}
+
+.step.completed .circle{
+    background:#22c55e;
+    color:white;
+}
+
+.step.completed{
+    color:#22c55e;
+}
+
+</style>
+</head>
+<body>
+<div class="steps">
+    <div class="step active" id="stepIndicator1">
+        <div class="circle">1</div>
+        <span>تسجيل البيانات</span>
+    </div>
+
+    <div class="line" id="line1"></div>
+
+    <div class="step" id="stepIndicator2">
+        <div class="circle">2</div>
+        <span>التحقق OTP</span>
+    </div>
+
+    <div class="line" id="line2"></div>
+
+    <div class="step" id="stepIndicator3">
+        <div class="circle">3</div>
+        <span>اكتمل التسجيل</span>
+    </div>
+</div>
+
+<div class="container">
+
+
+
+    <!-- Step 1 -->
+    <div id="step1">
+        <h2>إنشاء حساب</h2>
+        <input type="email" id="email" placeholder="البريد الإلكتروني">
+        <input type="password" id="password" placeholder="كلمة المرور">
+        <button onclick="sendOTP()">التالي</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div id="step2" class="hidden">
+        <h2>تحقق من الرمز</h2>
+        <p style="text-align:center;font-size:13px;">تم إرسال رمز التحقق إلى بريدك</p>
+
+        <div class="otp-inputs">
+            <input type="number" maxlength="1">
+            <input type="number" maxlength="1" disabled>
+            <input type="number" maxlength="1" disabled>
+            <input type="number" maxlength="1" disabled>
+        </div>
+
+        <button id="verifyBtn" onclick="verifyOTP()">تحقق</button>
+        <button onclick="sendOTP()">إعادة الاإرسال</button>
+        <div id="otpMessage" class="message"></div>
+    </div>
+
+</div>
+
+<script>
+
+let generatedOTP;
+
+// ===== Step 1 =====
+function sendOTP(){
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    if(email === "" || password === ""){
+        alert("⚠️ جميع الحقول مطلوبة");
+        return;
+    }
+
+    // توليد OTP عشوائي (محاكاة)
+    generatedOTP = Math.floor(1000 + Math.random() * 9000);
+
+    console.log("OTP (للاختبار فقط): ", generatedOTP);
+
+    document.getElementById("step1").classList.add("hidden");
+    document.getElementById("step2").classList.remove("hidden");
+
+    document.querySelectorAll(".otp-inputs input")[0].focus();
+
+    goToStep(2);
+
+}
+
+// ===== OTP Logic =====
+const inputs = document.querySelectorAll(".otp-inputs input");
+
+inputs.forEach((input, index) => {
+    input.addEventListener("keyup", (e) => {
+
+        if(input.value.length > 1){
+            input.value = "";
+            return;
+        }
+
+        if(input.nextElementSibling && input.value !== ""){
+            input.nextElementSibling.removeAttribute("disabled");
+            input.nextElementSibling.focus();
+        }
+
+        if(e.key === "Backspace" && input.previousElementSibling){
+            input.previousElementSibling.focus();
+        }
+    });
+});
+
+// ===== Step 2 =====
+function verifyOTP(){
+
+    let enteredOTP = "";
+    inputs.forEach(input => enteredOTP += input.value);
+
+    if(enteredOTP == generatedOTP){
+
+        goToStep(3);
+
+        document.getElementById("step2").classList.add("hidden");
+
+        let successDiv = document.createElement("div");
+        successDiv.innerHTML = `
+            <h2 style="text-align:center;"> تم إنشاء الحساب</h2>
+            <p style="text-align:center;margin-top:10px;">مرحبا بك في SecureTech</p>
+        `;
+
+        document.querySelector(".container").appendChild(successDiv);
+
+    }else{
+        document.getElementById("otpMessage").innerHTML = "❌ رمز غير صحيح";
+        document.getElementById("otpMessage").style.color = "#ef4444";
+    }
+}
+
+
+function goToStep(stepNumber){
+
+    // Reset all
+    for(let i=1;i<=3;i++){
+        document.getElementById("stepIndicator"+i).classList.remove("active","completed");
+        if(document.getElementById("line"+i)){
+            document.getElementById("line"+i).style.background="#334155";
+        }
+    }
+
+    // Mark previous as completed
+    for(let i=1;i<stepNumber;i++){
+        document.getElementById("stepIndicator"+i).classList.add("completed");
+        document.getElementById("stepIndicator"+i).querySelector(".circle").innerHTML="✔";
+        if(document.getElementById("line"+i)){
+            document.getElementById("line"+i).style.background="#22c55e";
+        }
+    }
+
+    // Activate current
+    document.getElementById("stepIndicator"+stepNumber).classList.add("active");
+}
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Tahoma, Arial
+        }
+
+        body {
+            background: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #1e293b;
+            width: 420px;
+            padding: 35px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.25);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #d4af37;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 5px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #d4af37;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #b8962e;
+        }
+
+        .strength-bar {
+            height: 6px;
+            background: #334155;
+            margin-top: 8px;
+            border-radius: 3px;
+        }
+
+        .strength-bar div {
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            transition: 0.4s;
+        }
+
+        .message {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .valid {
+            color: #22c55e;
+        }
+
+        .invalid {
+            color: #ef4444;
+        }
+
+        .warning {
+            color: #f59e0b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2> فحص أمان كلمة المرور</h2>
+
+        <input type="password" id="password" placeholder="أدخل كلمة المرور" oninput="checkStrength()">
+
+        <div class="strength-bar">
+            <div id="strengthLevel"></div>
+        </div>
+
+        <div id="strengthMsg" class="message"></div>
+
+        <button onclick="checkBreach()">فحص التسريب</button>
+
+        <div id="breachMsg" class="message"></div>
+
+    </div>
+
+    <script>
+
+        /* ===== Password Strength ===== */
+        function checkStrength() {
+            let pass = document.getElementById("password").value;
+            let strengthLevel = document.getElementById("strengthLevel");
+            let msg = document.getElementById("strengthMsg");
+
+            let score = 0;
+            if (pass.length >= 8) score++;
+            if (/[A-Z]/.test(pass)) score++;
+            if (/[0-9]/.test(pass)) score++;
+            if (/[^A-Za-z0-9]/.test(pass)) score++;
+
+            let percent = (score / 4) * 100;
+            strengthLevel.style.width = percent + "%";
+
+            if (percent === 100) {
+                strengthLevel.style.background = "#22c55e";
+                msg.innerHTML = " كلمة مرور قوية جداً";
+                msg.className = "message valid";
+            }
+            else if (percent >= 50) {
+                strengthLevel.style.background = "#f59e0b";
+                msg.innerHTML = " كلمة مرور متوسطة";
+                msg.className = "message warning";
+            }
+            else {
+                strengthLevel.style.background = "#ef4444";
+                msg.innerHTML = " كلمة مرور ضعيفة";
+                msg.className = "message invalid";
+            }
+        }
+
+        /* ===== SHA1 Hash ===== */
+        async function sha1(str) {
+            const buffer = new TextEncoder().encode(str);
+            const hashBuffer = await crypto.subtle.digest("SHA-1", buffer);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, "0"))
+                .join("")
+                .toUpperCase();
+        }
+
+        /* ===== Breach Check using HIBP ===== */
+        async function checkBreach() {
+
+            let password = document.getElementById("password").value;
+            let breachMsg = document.getElementById("breachMsg");
+
+            if (password === "") {
+                breachMsg.innerHTML = "⚠️ أدخل كلمة المرور أولاً";
+                breachMsg.className = "message warning";
+                return;
+            }
+
+            breachMsg.innerHTML = "⏳ جاري الفحص...";
+            breachMsg.className = "message";
+
+            try {
+                let hash = await sha1(password);
+                let prefix = hash.substring(0, 5);
+                let suffix = hash.substring(5);
+
+                let response = await fetch("https://api.pwnedpasswords.com/range/" + prefix);
+                let data = await response.text();
+
+                let found = data.split("\n").find(line => line.startsWith(suffix));
+
+                if (found) {
+                    breachMsg.innerHTML = "⚠️ هذه الكلمة مسربة في اختراقات بيانات سابقة!";
+                    breachMsg.className = "message invalid";
+                } else {
+                    breachMsg.innerHTML = "✅ لم يتم العثور على تسريب معروف";
+                    breachMsg.className = "message valid";
+                }
+
+            } catch (error) {
+                breachMsg.innerHTML = "❌ حدث خطأ أثناء الفحص";
+                breachMsg.className = "message invalid";
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

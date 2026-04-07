@@ -1,0 +1,284 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #6e45e2, #88d3ce);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    width: 90%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.asider {
+    width: 200px;
+    background-color: #333;
+    color: white;
+    padding: 20px;
+    border-radius: 15px 0 0 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.asider ul {
+    list-style: none;
+    padding: 0;
+}
+
+.asider ul li {
+    margin-bottom: 15px;
+}
+
+.asider ul li a {
+    text-decoration: none;
+    color: white;
+    font-size: 18px;
+    transition: color 0.3s ease;
+}
+
+.asider ul li a:hover {
+    color: #88d3ce;
+    transform: translateX(5px);
+    /* تحريك النص عند التمرير عليه */
+}
+
+.editor-container {
+    width: 100%;
+}
+
+.content {
+    flex: 1;
+    padding: 20px;
+    background: white;
+    border-radius: 0 15px 15px 0;
+    overflow-y: auto;
+    height: 100vh;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.section {
+    margin-top: 50px;
+    padding: 20px;
+    background-color: #f7f7f7;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.5s ease;
+}
+
+.section h2 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.search-container {
+    margin-bottom: 20px; /* مسافة أسفل مدخل البحث */
+}
+
+.search-input {
+    width: 100%; /* عرض كامل للمدخل */
+    padding: 10px; /* حشوة داخلية */
+    border: 1px solid #ccc; /* حدود خفيفة */
+    border-radius: 5px; /* زوايا دائرية */
+    font-size: 16px; /* حجم خط مناسب */
+    transition: border-color 0.3s ease; /* تأثير عند تغيير اللون */
+}
+
+.search-input:focus {
+    border-color: #6e45e2; /* لون الحدود عند التركيز */
+    outline: none; /* إزالة الإطار الافتراضي عند التركيز */
+    box-shadow: 0 0 5px rgba(110, 69, 226, 0.5); /* تأثير ظل */
+}
+
+.search-input::placeholder {
+    color: #aaa; /* لون نص المؤشر */
+    opacity: 1; /* جعل النص أكثر وضوحاً */
+    font-style: italic; /* نمط مائل للمؤشر */
+}
+
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* إعدادات عامة لتصميم الهاتف */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        /* تحويل المحتوى إلى عمودي في الشاشات الصغيرة */
+        width: 100%;
+        height: auto;
+    }
+
+    .asider {
+        width: 100%;
+        margin-bottom: 20px;
+        /* إضافة مسافة أسفل القائمة الجانبية */
+        border-radius: 0;
+        /* إزالة الحواف الدائرية لتتناسب مع الهاتف */
+    }
+
+    .content {
+        width: 100%;
+        height: auto;
+        border-radius: 0;
+        /* إزالة الحواف الدائرية لتتماشى مع الهاتف */
+    }
+
+    .section {
+        margin-top: 20px;
+        /* تقليل المسافة العلوية للأقسام */
+        padding: 15px;
+        /* تقليل الحشوة الداخلية */
+    }
+
+    .asider ul li {
+        margin-bottom: 10px;
+    }
+
+    .asider ul li a {
+        font-size: 16px;
+        /* تصغير حجم الخط */
+    }
+
+    .toolbar {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 15px;
+    }
+
+    .btn {
+        font-size: 14px;
+        /* تصغير حجم الأزرار */
+        padding: 8px 12px;
+    }
+
+    .editor {
+        height: 150px;
+        /* تقليل ارتفاع المحرر ليتناسب مع الشاشة الصغيرة */
+    }
+}
+
+/* إعدادات لأجهزة الهاتف الصغيرة جدًا */
+@media (max-width: 480px) {
+    .asider ul li a {
+        font-size: 14px;
+        /* تقليل حجم الخط أكثر للشاشات الأصغر */
+    }
+
+    .btn {
+        font-size: 12px;
+        /* تصغير حجم الأزرار أكثر للشاشات الأصغر */
+        padding: 6px 10px;
+    }
+
+    .editor {
+        height: 120px;
+        /* تقليل ارتفاع المحرر */
+    }
+}
+
+.editor-container {
+    width: 100%;
+    /* تأكد من أن المحرر يأخذ عرض الشاشة بالكامل */
+    margin-bottom: 20px;
+}
+
+.editor {
+    width: 100%;
+    height: 200px;
+    /* يمكن تعديل الارتفاع ليتناسب مع الهاتف */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    /* حجم الخط مناسب للهاتف */
+}
+
+/* إعدادات لشاشات الهواتف */
+@media (max-width: 768px) {
+    .editor-container {
+        margin-bottom: 15px;
+        /* تقليل المسافة السفلية على الشاشات الصغيرة */
+    }
+
+    .editor {
+        height: 150px;
+        /* تقليل ارتفاع المحرر ليتناسب مع الشاشة الصغيرة */
+        font-size: 14px;
+        /* تصغير حجم النص */
+    }
+}
+
+/* إعدادات لشاشات الهواتف الصغيرة جدًا */
+@media (max-width: 480px) {
+    .editor {
+        height: 120px;
+        /* تقليل الارتفاع أكثر */
+        font-size: 12px;
+        /* تصغير حجم النص أكثر لتناسب الشاشات الصغيرة جدًا */
+    }
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-around;
+    /* توزيع الأزرار بالتساوي */
+    margin-bottom: 15px;
+}
+
+.btn {
+    background-color: #6e45e2;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.btn:hover {
+    background-color: #88d3ce;
+}
+
+/* إعدادات لشاشات الهواتف */
+@media (max-width: 768px) {
+    .toolbar {
+        justify-content: space-between;
+        /* توزيع أفضل للأزرار على الشاشات الصغيرة */
+    }
+
+    .btn {
+        padding: 8px 10px;
+        /* تقليل الحشوة الداخلية للأزرار */
+        font-size: 14px;
+        /* تصغير حجم الخط */
+    }
+}
+
+/* إعدادات لشاشات الهواتف الصغيرة جدًا */
+@media (max-width: 480px) {
+    .toolbar {
+        flex-direction: row;
+        /* يمكن تعديل اتجاه الأزرار */
+        justify-content: space-between;
+    }
+
+    .btn {
+        padding: 6px 8px;
+        /* تقليل الحشوة الداخلية أكثر */
+        font-size: 12px;
+        /* تصغير حجم الخط أكثر للشاشات الصغيرة جدًا */
+    }
+}

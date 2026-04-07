@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureTech | فحص أمان كلمة المرور</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Tahoma, Arial
+        }
+
+        body {
+            background: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #1e293b;
+            width: 420px;
+            padding: 35px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.25);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #d4af37;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 5px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #d4af37;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #b8962e;
+        }
+
+        .strength-bar {
+            height: 6px;
+            background: #334155;
+            margin-top: 8px;
+            border-radius: 3px;
+        }
+
+        .strength-bar div {
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            transition: 0.4s;
+        }
+
+        .message {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .valid {
+            color: #22c55e;
+        }
+
+        .invalid {
+            color: #ef4444;
+        }
+
+        .warning {
+            color: #f59e0b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2> إنشاء كلمة مرور آمنة</h2>
+
+        <input type="text" id="password" readonly placeholder="كلمة المرور ستظهر هنا">
+
+        <!-- طول كلمة المرور -->
+        <label>طول كلمة المرور: <span id="lengthValue">14</span></label>
+        <input type="range" id="length" min="6" max="30" value="14" oninput="updateLength()">
+
+        <!-- خيارات -->
+        <div style="text-align:right;margin-top:10px">
+            <label><input type="checkbox" id="includeUpper" checked> حروف كبيرة (A-Z)</label><br>
+            <label><input type="checkbox" id="includeLower" checked> حروف صغيرة (a-z)</label><br>
+            <label><input type="checkbox" id="includeNumbers" checked> أرقام (0-9)</label><br>
+            <label><input type="checkbox" id="includeSymbols" checked> رموز (!@#$)</label>
+        </div>
+
+        <button onclick="generatePassword()">إنشاء كلمة مرور قوية</button>
+        <button onclick="copyPassword()">📋 نسخ كلمة المرور</button>
+    </div>
+
+    <script>
+        function copyPassword() {
+            let pass = document.getElementById("password");
+            pass.select();
+            document.execCommand("copy");
+            alert("تم النسخ ✅");
+        }
+        function updateLength() {
+            let len = document.getElementById("length").value;
+            document.getElementById("lengthValue").innerText = len;
+        }
+        function generatePassword() {
+
+            const length = parseInt(document.getElementById("length").value);
+
+            const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const lower = "abcdefghijklmnopqrstuvwxyz";
+            const numbers = "0123456789";
+            const symbols = "!@#$%^&*()_+[]{}<>?";
+
+            let selectedChars = "";
+            let password = "";
+
+            const useUpper = document.getElementById("includeUpper").checked;
+            const useLower = document.getElementById("includeLower").checked;
+            const useNumbers = document.getElementById("includeNumbers").checked;
+            const useSymbols = document.getElementById("includeSymbols").checked;
+
+            // تحقق: لازم يختار نوع واحد على الأقل
+            if (!useUpper && !useLower && !useNumbers && !useSymbols) {
+                alert("اختر نوع واحد على الأقل");
+                return;
+            }
+
+            // بناء مجموعة الأحرف
+            if (useUpper) selectedChars += upper;
+            if (useLower) selectedChars += lower;
+            if (useNumbers) selectedChars += numbers;
+            if (useSymbols) selectedChars += symbols;
+
+            let randomValues = new Uint32Array(length);
+            crypto.getRandomValues(randomValues);
+
+            // ضمان كل نوع مختار يظهر مرة واحدة
+            if (useUpper) password += upper[randomValues[0] % upper.length];
+            if (useLower) password += lower[randomValues[1] % lower.length];
+            if (useNumbers) password += numbers[randomValues[2] % numbers.length];
+            if (useSymbols) password += symbols[randomValues[3] % symbols.length];
+
+            // باقي الأحرف
+            for (let i = password.length; i < length; i++) {
+                password += selectedChars[randomValues[i] % selectedChars.length];
+            }
+
+            // خلط (shuffle)
+            password = password.split('').sort(() => 0.5 - Math.random()).join('');
+
+            document.getElementById("password").value = password;
+
+            checkStrength(); // يعرض قوة الكلمة
+        }
+    </script>
+
+</body>
+
+</html>

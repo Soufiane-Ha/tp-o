@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureTech | فحص أمان كلمة المرور</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2> محاكاة المصادقة الثنائية (2FA)</h2>
+
+        <input type="text" id="secret" readonly placeholder="Secret Key">
+
+        <button onclick="generateSecret()">إنشاء Secret</button>
+
+        <hr>
+
+        <div>
+            <h3>رمز التحقق الحالي:</h3>
+            <h1 id="otp">------</h1>
+            <small id="timer"></small>
+        </div>
+
+        <hr>
+
+        <input type="text" id="userCode" placeholder="أدخل الرمز">
+        <button onclick="verifyCode()">تحقق</button>
+
+        <div id="result"></div>
+
+        <script>
+            function generateSecret() {
+                let array = new Uint8Array(10);
+                crypto.getRandomValues(array);
+
+                let secret = Array.from(array)
+                    .map(b => b.toString(16).padStart(2, '0'))
+                    .join('');
+
+                document.getElementById("secret").value = secret;
+            }
+
+            function generateOTP(secret) {
+
+                let time = Math.floor(Date.now() / 1000 / 30);
+
+                let data = secret + time;
+
+                return crypto.subtle.digest("SHA-1", new TextEncoder().encode(data))
+                    .then(hash => {
+                        let bytes = new Uint8Array(hash);
+                        let code = (
+                            (bytes[0] << 24) |
+                            (bytes[1] << 16) |
+                            (bytes[2] << 8) |
+                            (bytes[3])
+                        ) >>> 0;
+
+                        return (code % 1000000).toString().padStart(6, '0');
+                    });
+            }
+
+            setInterval(async () => {
+
+                let secret = document.getElementById("secret").value;
+                if (!secret) return;
+
+                let otp = await generateOTP(secret);
+
+                document.getElementById("otp").innerText = otp;
+
+                let seconds = 30 - (Math.floor(Date.now() / 1000) % 30);
+                document.getElementById("timer").innerText = "يتغير خلال: " + seconds + " ثانية";
+
+            }, 1000);
+
+            async function verifyCode() {
+
+                let secret = document.getElementById("secret").value;
+                let userCode = document.getElementById("userCode").value;
+
+                let realCode = await generateOTP(secret);
+
+                let result = document.getElementById("result");
+
+                if (userCode === realCode) {
+                    result.innerHTML = "✅ صحيح!";
+                    result.style.color = "#22c55e";
+                } else {
+                    result.innerHTML = "❌ رمز خاطئ";
+                    result.style.color = "#ef4444";
+                }
+            }
+        </script>
+
+</body>
+
+</html>
